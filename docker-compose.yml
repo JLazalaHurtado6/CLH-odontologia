@@ -1,0 +1,83 @@
+services:
+  # ---------------------------------------------------------------
+  # Contenedor de base de datos: MySQL 8.0
+  # ---------------------------------------------------------------
+  db:
+    image: mysql:8.0
+    container_name: odontologia-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      TZ: America/Bogota
+    ports:
+      # Solo accesible desde la propia VM (Workbench entra por túnel SSH).
+      # El front nunca habla con la base: solo con la API.
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Scripts que se ejecutan SOLO la primera vez (volumen vacío), en orden:
+      # 01_schema, 02_functions, 03_procedures, 06_seed
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ---------------------------------------------------------------
+  # Contenedor de aplicación: API REST (FastAPI)
+  # ---------------------------------------------------------------
+  app:
+    build: ./app
+    container_name: odontologia-api
+    restart: unless-stopped
+    environment:
+      DB_HOST: db            # nombre del servicio de MySQL en la red interna de Docker
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      TZ: America/Bogota
+    # Sin puertos publicados: solo se llega a la API a través del contenedor web (HTTPS)
+    expose:
+      - "8000"
+    depends_on:
+      db:
+        condition: service_healthy   # espera a que MySQL esté listo
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/salud', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # ---------------------------------------------------------------
+  # Contenedor web: Caddy (HTTPS automático + front + proxy a la API)
+  # ---------------------------------------------------------------
+  web:
+    image: caddy:2
+    container_name: odontologia-web
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO}
+    ports:
+      - "80:80"      # necesario para obtener el certificado y redirigir a HTTPS
+      - "443:443"
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./front:/srv/front:ro
+      - caddy_data:/data         # certificados (no se pierden al recrear el contenedor)
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  caddy_data:
+  caddy_config:

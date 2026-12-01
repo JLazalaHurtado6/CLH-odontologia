@@ -1,0 +1,11 @@
+# Finales de línea LF en el repositorio y al clonar, también en Windows.
+# Los scripts SQL, el Caddyfile y los .yml fallan con finales CRLF dentro de los contenedores Linux.
+* text=auto eol=lf
+
+# Archivos binarios: sin conversión
+*.mwb binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.pdf binary
