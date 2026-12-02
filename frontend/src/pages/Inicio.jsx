@@ -1,14 +1,7 @@
 import { useApi } from '../hooks/useApi.js';
 import { Cargando, ErrorApi, Vacio } from '../components/Estado.jsx';
+import { fecha, plazo } from '../utils/formato.js';
 
-const fecha = (iso) =>
-  new Date(iso + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
-
-function plazo(dias) {
-  if (dias < 0) return `Vencido hace ${-dias} ${dias === -1 ? 'día' : 'días'}`;
-  if (dias === 0) return 'Es hoy';
-  return `En ${dias} ${dias === 1 ? 'día' : 'días'}`;
-}
 
 function Conexion() {
   const { datos, error, cargando, recargar } = useApi('/salud');
