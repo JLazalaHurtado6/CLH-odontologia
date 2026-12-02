@@ -127,3 +127,48 @@ a.boton { display: inline-block; text-decoration: none; }
 .consulta-detalle { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; margin-top: 0.2rem; font-size: 0.85rem; color: var(--tinta-suave); }
 .insignia-neutra { background: #e6e9ea; color: #3c4a4e; margin-left: 0.35rem; }
 @media (max-width: 520px) { .consulta { grid-template-columns: 1fr; } }
+
+/* Paso 5: odontograma 3D */
+.odonto-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.odonto-controles label { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.9rem; }
+.odonto-controles select { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid #b8c6c8; border-radius: 8px; background: #fff; color: inherit; }
+.aviso-ejemplo { background: #fff4d6; color: #7a4f00; max-width: none; }
+.odontograma { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1rem; align-items: start; }
+.odonto-visor { position: relative; border: 1px solid var(--linea); border-radius: 10px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #fff 0%, #eef3f3 60%, #e2eaeb 100%); }
+.odonto-escena { display: block; width: 100%; height: min(70vh, 620px); cursor: grab; touch-action: none; }
+.odonto-vistas { position: absolute; top: 0.75rem; left: 0.75rem; display: flex; gap: 2px; padding: 3px; background: #fff; border: 1px solid var(--linea); border-radius: 10px; }
+.odonto-vistas button { font: inherit; font-size: 0.85rem; border: 0; background: none; color: var(--tinta-suave); padding: 0.3rem 0.65rem; border-radius: 7px; cursor: pointer; }
+.odonto-vistas button[aria-pressed='true'] { background: var(--marca); color: #fff; font-weight: 600; }
+.odonto-apertura { position: absolute; top: 0.75rem; right: 0.75rem; display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.65rem;
+  background: #fff; border: 1px solid var(--linea); border-radius: 10px; font-size: 0.8rem; color: var(--tinta-suave); }
+.odonto-apertura input { width: 100px; accent-color: var(--marca); }
+.odonto-ayuda { position: absolute; left: 0.9rem; right: 0.9rem; bottom: 0.6rem; margin: 0; font-size: 0.8rem; color: var(--tinta-suave); pointer-events: none; }
+.odonto-panel { background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: 1.1rem; max-height: min(70vh, 620px); overflow: auto; }
+.odonto-panel h2 { margin: 0; font-size: 1.35rem; }
+.odonto-panel h3 { margin: 1.1rem 0 0.4rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tinta-suave); }
+.odonto-panel p { margin: 0.25rem 0; }
+.odonto-panel .boton { width: 100%; margin-top: 1rem; }
+.odonto-suave { color: var(--tinta-suave); }
+.odonto-caras { margin: 0; display: grid; gap: 2px; }
+.odonto-caras div { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.3rem 0.5rem; border-radius: 8px; }
+.odonto-caras .activa { background: #e3f3f1; outline: 1px solid #9fd3cd; }
+.odonto-caras dt { color: var(--tinta-suave); }
+.odonto-caras dd { margin: 0; text-align: right; }
+.odonto-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; font-size: 0.9rem; }
+.odonto-lista li { display: flex; gap: 0.5rem; align-items: baseline; }
+.odonto-lista .pildora { flex: none; }
+.pildora { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.pildora::before { content: ''; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--c); border: 1px solid rgba(0, 0, 0, 0.2); flex: none; }
+.odonto-leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0; padding: 0; }
+.odonto-leyenda li { display: inline-flex; align-items: center; gap: 0.4rem; background: #fff; border: 1px solid var(--linea); border-radius: 999px; padding: 0.2rem 0.7rem 0.2rem 0.55rem; }
+.odonto-leyenda .pildora { font-weight: 500; }
+.odonto-leyenda b { color: var(--marca-oscura); font-size: 0.85rem; }
+@media (max-width: 960px) {
+  .odontograma { grid-template-columns: 1fr; }
+  .odonto-panel { max-height: none; }
+}
+@media (max-width: 600px) {
+  .odonto-apertura { top: 3.4rem; left: 0.75rem; right: auto; }
+  .odonto-escena { height: 60vh; }
+}

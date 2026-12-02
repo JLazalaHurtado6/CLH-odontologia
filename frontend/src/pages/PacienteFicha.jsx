@@ -203,6 +203,14 @@ export default function PacienteFicha() {
         )}
       </Tarjeta>
 
+      <section className="tarjeta">
+        <div className="tarjeta-cabecera">
+          <h2>Odontograma</h2>
+          <Link className="boton" to={`/pacientes/${id}/odontograma`}>Ver odontograma 3D</Link>
+        </div>
+        <p className="secundario">Modelo 3D de la boca con el estado de cada diente y de cada cara.</p>
+      </section>
+
       <Tratamientos idPaciente={id} idOdontologo={p.id_odontologo} catalogo={catalogos.datos}
                     lista={tratamientos} alActualizar={actualizar} />
 
