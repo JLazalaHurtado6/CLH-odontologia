@@ -117,3 +117,13 @@ a.boton { display: inline-block; text-decoration: none; }
 .insignia-finalizado { background: #e6e9ea; color: #3c4a4e; }
 .insignia-abandonado { background: #fdecea; color: #b42318; }
 .insignia-suspendido { background: #eceefb; color: #3b4a8f; }
+
+/* Paso 4: consultas */
+.lista-consultas { list-style: none; margin: 0 0 1rem; padding: 0; }
+.consulta { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.25rem 1rem; padding: 0.85rem 0; border-top: 1px solid var(--linea); }
+.lista-consultas .consulta:first-child { border-top: 0; padding-top: 0.25rem; }
+.consulta-fecha { font-weight: 600; }
+.consulta-motivo { margin: 0; font-weight: 500; }
+.consulta-detalle { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; margin-top: 0.2rem; font-size: 0.85rem; color: var(--tinta-suave); }
+.insignia-neutra { background: #e6e9ea; color: #3c4a4e; margin-left: 0.35rem; }
+@media (max-width: 520px) { .consulta { grid-template-columns: 1fr; } }

@@ -6,6 +6,7 @@ import { Cargando, ErrorApi } from '../components/Estado.jsx';
 import Campo from '../components/Campo.jsx';
 import FormularioPaciente from '../components/FormularioPaciente.jsx';
 import Tratamientos from '../components/Tratamientos.jsx';
+import Consultas from '../components/Consultas.jsx';
 import { fecha } from '../utils/formato.js';
 
 const NoRegistrado = () => <span className="secundario">No registrado</span>;
@@ -111,6 +112,10 @@ export default function PacienteFicha() {
   const { state } = useLocation();
   const paciente = useApi(`/pacientes/${id}`);
   const catalogos = useApi('/catalogos');
+  const tratamientos = useApi(`/pacientes/${id}/tratamientos`);
+  const consultas = useApi(`/pacientes/${id}/consultas`);
+  // Iniciar un tratamiento en proceso crea una consulta, y una consulta cambia el próximo control.
+  const actualizar = () => { tratamientos.recargar(); consultas.recargar(); };
   const [editando, setEditando] = useState(null); // 'datos' | 'odontologo' | 'historia' | null
   const [aviso, setAviso] = useState(state?.creado ? 'Paciente registrado.' : null);
 
@@ -198,7 +203,11 @@ export default function PacienteFicha() {
         )}
       </Tarjeta>
 
-      <Tratamientos idPaciente={id} idOdontologo={p.id_odontologo} catalogo={catalogos.datos} />
+      <Tratamientos idPaciente={id} idOdontologo={p.id_odontologo} catalogo={catalogos.datos}
+                    lista={tratamientos} alActualizar={actualizar} />
+
+      <Consultas idPaciente={id} idOdontologo={p.id_odontologo}
+                 lista={consultas} tratamientos={tratamientos.datos} alActualizar={actualizar} />
     </>
   );
 }
