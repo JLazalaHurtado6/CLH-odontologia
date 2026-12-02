@@ -34,8 +34,9 @@ function Resumen({ titulo, conteo }) {
   );
 }
 
-// Panel lateral: resumen del paciente o detalle del diente elegido en el visor
-export default function PanelDiente({ seleccion, estadoActual, registros, titulo, conteo, onCerrar }) {
+// Panel lateral: resumen del paciente o detalle del diente elegido en el visor.
+// `children` (opcional) es el formulario para registrar un hallazgo en ese diente.
+export default function PanelDiente({ seleccion, estadoActual, registros, titulo, conteo, onCerrar, children }) {
   if (!seleccion) return <Resumen titulo={titulo} conteo={conteo} />;
 
   const m = datosDiente(seleccion.numero);
@@ -69,6 +70,13 @@ export default function PanelDiente({ seleccion, estadoActual, registros, titulo
           </div>
         ))}
       </dl>
+
+      {children && (
+        <>
+          <h3>Registrar hallazgo</h3>
+          {children}
+        </>
+      )}
 
       <h3>Qué muestra el modelo</h3>
       {condiciones.length > 0 ? (

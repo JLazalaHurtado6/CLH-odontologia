@@ -172,3 +172,8 @@ a.boton { display: inline-block; text-decoration: none; }
   .odonto-apertura { top: 3.4rem; left: 0.75rem; right: auto; }
   .odonto-escena { height: 60vh; }
 }
+
+/* Paso 6: registrar hallazgos desde el panel del diente */
+.odonto-formulario { gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
+.odonto-formulario select { width: 100%; min-width: 0; }   /* las opciones largas no ensanchan el panel */
+.odonto-formulario .aviso, .odonto-formulario .estado-error { margin: 0; }

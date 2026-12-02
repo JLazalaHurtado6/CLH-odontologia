@@ -4,6 +4,7 @@ import { useApi } from '../hooks/useApi.js';
 import { Cargando, ErrorApi } from '../components/Estado.jsx';
 import Odontograma3D from '../components/Odontograma3D.jsx';
 import PanelDiente, { Condicion } from '../components/PanelDiente.jsx';
+import FormularioHallazgo from '../components/FormularioHallazgo.jsx';
 import { esTemporal } from '../odontograma/anatomia.js';
 import { CONDICIONES, EJEMPLO, EJEMPLO_TEMPORAL, condicionesDe } from '../odontograma/condiciones.js';
 
@@ -27,6 +28,8 @@ export default function PacienteOdontograma() {
   const { id } = useParams();
   const paciente = useApi(`/pacientes/${id}`);
   const odontograma = useApi(`/pacientes/${id}/odontograma`);
+  const consultas = useApi(`/pacientes/${id}/consultas`);
+  const catalogos = useApi('/catalogos');
   const [denticion, setDenticion] = useState(null);   // null: la de los registros
   const [ejemplo, setEjemplo] = useState(false);
   const [seleccion, setSeleccion] = useState(null);
@@ -95,7 +98,13 @@ export default function PacienteOdontograma() {
             <Odontograma3D estadoActual={estado} temporal={temporal}
                            seleccion={seleccion} onSeleccionar={setSeleccion} />
             <PanelDiente seleccion={seleccion} estadoActual={estado} registros={registros}
-                         titulo={titulo} conteo={conteo} onCerrar={() => setSeleccion(null)} />
+                         titulo={titulo} conteo={conteo} onCerrar={() => setSeleccion(null)}>
+              {seleccion && !ejemplo && (
+                <FormularioHallazgo key={seleccion.numero} idPaciente={id} numero={seleccion.numero} cara={seleccion.cara}
+                                    consultas={consultas} catalogos={catalogos}
+                                    onRegistrado={() => { odontograma.recargar(); consultas.recargar(); }} />
+              )}
+            </PanelDiente>
           </div>
           <Leyenda conteo={conteo} />
         </>
