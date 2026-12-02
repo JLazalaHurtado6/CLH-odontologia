@@ -3,6 +3,10 @@ import { api } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
 import { Cargando, ErrorApi, Vacio } from '../components/Estado.jsx';
 import FormularioEmpleado, { CARGOS } from '../components/FormularioEmpleado.jsx';
+import { useConfirmacion } from '../components/Confirmacion.jsx';
+import Icono from '../components/Icono.jsx';
+import Imagen from '../components/Imagen.jsx';
+import Avatar from '../components/Avatar.jsx';
 
 // Personal de la clínica: GET, POST, PUT y DELETE /api/empleados
 export default function Personal() {
@@ -11,6 +15,7 @@ export default function Personal() {
   const [editando, setEditando] = useState(null);   // null | 'nuevo' | empleado
   const [aviso, setAviso] = useState(null);
   const [errorAccion, setErrorAccion] = useState(null);
+  const [confirmar, dialogo] = useConfirmacion();
 
   const abrir = (valor) => { setAviso(null); setErrorAccion(null); setEditando(valor); };
 
@@ -23,7 +28,8 @@ export default function Personal() {
   }
 
   async function eliminar(emp) {
-    if (!window.confirm(`¿Eliminar a ${emp.nombre}? Esta acción no se puede deshacer.`)) return;
+    const si = await confirmar({ titulo: `¿Eliminar a ${emp.nombre}?`, mensaje: 'Esta acción no se puede deshacer.', aceptar: 'Eliminar' });
+    if (!si) return;
     setAviso(null);
     setErrorAccion(null);
     try {
@@ -42,10 +48,16 @@ export default function Personal() {
     <>
       <div className="cabecera-pagina">
         <h1>Personal</h1>
-        {!editando && <button type="button" className="boton" onClick={() => abrir('nuevo')}>Registrar empleado</button>}
+        {!editando && <button type="button" className="boton" onClick={() => abrir('nuevo')}><Icono nombre="mas" />Registrar empleado</button>}
       </div>
 
-      {aviso && <p className="aviso" role="status">{aviso}</p>}
+      <Imagen className="banner" src="/img/equipo.jpg"
+              descripcion="Foto del equipo: odontólogos y recepción en el consultorio, con bata y en tono cercano">
+        <strong>El equipo de CLH Odontología</strong>
+        <span>Odontólogos, recepción y administración</span>
+      </Imagen>
+
+      {aviso && <p className="aviso" role="status"><Icono nombre="listo" />{aviso}</p>}
       {errorAccion && <p className="estado estado-error" role="alert">{errorAccion.message}</p>}
 
       {editando && (
@@ -78,7 +90,7 @@ export default function Personal() {
             <tbody>
               {datos.map((emp) => (
                 <tr key={emp.id_empleado}>
-                  <td>{emp.nombre}</td>
+                  <td><span className="celda-persona"><Avatar nombre={emp.nombre} />{emp.nombre}</span></td>
                   <td><span className={`insignia insignia-cargo-${emp.cargo}`}>{CARGOS[emp.cargo] ?? emp.cargo}</span></td>
                   <td>{emp.numero_telefono}</td>
                   <td>{emp.correo || <span className="secundario">No registrado</span>}</td>
@@ -95,6 +107,7 @@ export default function Personal() {
           </table>
         </div>
       )}
+      {dialogo}
     </>
   );
 }

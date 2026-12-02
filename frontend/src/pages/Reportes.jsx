@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useApi } from '../hooks/useApi.js';
 import { Cargando, ErrorApi, Vacio } from '../components/Estado.jsx';
 import { capitalizar } from '../utils/formato.js';
@@ -43,7 +43,7 @@ function TablaReporte({ reporte }) {
   if (cargando && !datos) return <Cargando />;
   if (datos.length === 0) return <Vacio>No hay pacientes en este reporte.</Vacio>;
   return (
-    <>
+    <div className="reporte-contenido">
       <p className="estado">{datos.length} {datos.length === 1 ? 'registro' : 'registros'}</p>
       <div className="tabla-scroll">
         <table className="tabla">
@@ -61,12 +61,15 @@ function TablaReporte({ reporte }) {
           </tbody>
         </table>
       </div>
-    </>
+    </div>
   );
 }
 
 export default function Reportes() {
-  const [actual, setActual] = useState(REPORTES[0]);
+  // Desde Inicio se llega con ?vista=activos (u otra) para abrir esa pestaña
+  const { search } = useLocation();
+  const pedida = new URLSearchParams(search).get('vista');
+  const [actual, setActual] = useState(REPORTES.find((r) => r.nombre === pedida) ?? REPORTES[0]);
 
   return (
     <>

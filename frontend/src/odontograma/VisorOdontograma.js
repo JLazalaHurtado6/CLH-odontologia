@@ -260,6 +260,8 @@ export default class VisorOdontograma {
   }
 
   #volarA(posicion, objetivo, ms = 750) {
+    // Con "reducir movimiento" activado en el sistema, la cámara salta sin animación
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) ms = 1;
     this.vuelo = {
       c0: this.camera.position.clone(), c1: posicion,
       o0: this.controls.target.clone(), o1: objetivo, t0: performance.now(), ms,

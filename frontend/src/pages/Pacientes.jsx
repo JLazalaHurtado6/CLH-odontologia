@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../hooks/useApi.js';
 import { Cargando, ErrorApi, Vacio } from '../components/Estado.jsx';
+import Avatar from '../components/Avatar.jsx';
+import Icono from '../components/Icono.jsx';
 
 export default function Pacientes() {
   const [texto, setTexto] = useState('');
@@ -20,11 +22,12 @@ export default function Pacientes() {
     <>
       <div className="cabecera-pagina">
         <h1>Pacientes</h1>
-        <Link to="/pacientes/nuevo" className="boton">Registrar paciente</Link>
+        <Link to="/pacientes/nuevo" className="boton"><Icono nombre="mas" />Registrar paciente</Link>
       </div>
 
       <div className="buscador">
         <label htmlFor="buscar" className="solo-lector">Buscar paciente</label>
+        <Icono nombre="buscar" />
         <input id="buscar" type="search" placeholder="Buscar por nombre o teléfono"
                value={texto} onChange={(e) => setTexto(e.target.value)} />
       </div>
@@ -49,7 +52,12 @@ export default function Pacientes() {
               <tbody>
                 {datos.map((p) => (
                   <tr key={p.id_paciente}>
-                    <td><Link to={`/pacientes/${p.id_paciente}`}>{p.nombre}</Link></td>
+                    <td>
+                      <span className="celda-persona">
+                        <Avatar nombre={p.nombre} />
+                        <Link to={`/pacientes/${p.id_paciente}`}>{p.nombre}</Link>
+                      </span>
+                    </td>
                     <td>{p.numero_telefono}</td>
                     <td>{p.correo || <span className="secundario">No registrado</span>}</td>
                     <td>{p.odontologo || <span className="secundario">Sin asignar</span>}</td>
