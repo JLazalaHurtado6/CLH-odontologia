@@ -6,6 +6,7 @@ const MENU = [
   { ruta: '/pacientes', texto: 'Pacientes' },
   { ruta: '/reportes', texto: 'Reportes' },
   { ruta: '/personal', texto: 'Personal' },
+  { ruta: '/catalogo', texto: 'Catálogo' },
 ];
 
 export default function Layout() {
