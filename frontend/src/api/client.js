@@ -5,7 +5,7 @@ export class ApiError extends Error {
   constructor(mensaje, { status, origen } = {}) {
     super(mensaje);
     this.status = status;
-    this.origen = origen; // 'trigger', 'mysql' o 'conexion'
+    this.origen = origen; // 'trigger', 'mysql', 'conexion' o 'red'
   }
 }
 

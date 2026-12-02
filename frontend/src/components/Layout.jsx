@@ -1,7 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom';
 
 // Cada paso del proyecto agrega aquí su enlace (Pacientes, Controles, Personal...).
-const MENU = [{ ruta: '/', texto: 'Inicio' }];
+const MENU = [
+  { ruta: '/', texto: 'Inicio' },
+  { ruta: '/pacientes', texto: 'Pacientes' },
+];
 
 export default function Layout() {
   return (
@@ -13,7 +16,7 @@ export default function Layout() {
         </div>
         <nav aria-label="Principal">
           {MENU.map((m) => (
-            <NavLink key={m.ruta} to={m.ruta} end className="enlace">
+            <NavLink key={m.ruta} to={m.ruta} end={m.ruta === '/'} className="enlace">
               {m.texto}
             </NavLink>
           ))}
