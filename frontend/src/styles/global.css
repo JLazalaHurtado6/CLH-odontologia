@@ -213,3 +213,13 @@ a.boton { display: inline-block; text-decoration: none; }
 .pestana[aria-selected='true'] { color: var(--marca-oscura); border-bottom-color: var(--marca); }
 .reporte-vista { font-size: 0.85rem; }
 .reporte-vista code { background: #e6e9ea; border-radius: 4px; padding: 0.05rem 0.35rem; font-size: 0.8rem; }
+
+/* Paso 9: personal (también lo usa el catálogo del paso 10) */
+.seccion-formulario { margin-bottom: 1.5rem; }
+.seccion-formulario h2 { margin-top: 0; }
+.filtro { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid #b8c6c8; border-radius: 8px; background: #fff; color: inherit; }
+.boton-pequeno { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+.acciones-fila { display: flex; gap: 0.5rem; justify-content: flex-end; }
+.insignia-cargo-odontologo { background: #e3f3f1; color: #0b4f4a; }
+.insignia-cargo-recepcion { background: #eceefb; color: #3b4a8f; }
+.insignia-cargo-administrador { background: #fff4d6; color: #7a4f00; }
