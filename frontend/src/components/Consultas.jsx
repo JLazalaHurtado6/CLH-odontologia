@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../api/client.js';
 import { Cargando, ErrorApi, Vacio } from './Estado.jsx';
 import Campo from './Campo.jsx';
+import Periodontograma from './Periodontograma.jsx';
 import { capitalizar, fecha, hoyISO } from '../utils/formato.js';
 
 const VISIBLES = 5;
@@ -69,7 +70,8 @@ function FormularioConsulta({ idPaciente, tratamientos, onListo, onCancelar }) {
   );
 }
 
-function Item({ c }) {
+function Item({ c, onCambio }) {
+  const [verPerio, setVerPerio] = useState(false);
   const detalles = [];
   if (c.registros_odontograma > 0) {
     detalles.push(`Odontograma: ${c.registros_odontograma} ${c.registros_odontograma === 1 ? 'registro' : 'registros'}`);
@@ -89,7 +91,11 @@ function Item({ c }) {
         <div className="consulta-detalle">
           <span>{c.odontologo}</span>
           {detalles.map((d) => <span key={d}>{d}</span>)}
+          <button type="button" className="enlace-boton" aria-expanded={verPerio} onClick={() => setVerPerio((x) => !x)}>
+            {verPerio ? 'Ocultar periodontograma' : c.sextantes_periodontograma > 0 ? 'Ver periodontograma' : 'Registrar periodontograma'}
+          </button>
         </div>
+        {verPerio && <Periodontograma idConsulta={c.id_consulta} onCambio={onCambio} />}
       </div>
     </li>
   );
@@ -136,7 +142,7 @@ export default function Consultas({ idPaciente, idOdontologo, lista, tratamiento
       {mostradas && mostradas.length > 0 && (
         <>
           <ul className="lista-consultas">
-            {mostradas.map((c) => <Item key={c.id_consulta} c={c} />)}
+            {mostradas.map((c) => <Item key={c.id_consulta} c={c} onCambio={lista.recargar} />)}
           </ul>
           {datos.length > VISIBLES && (
             <button type="button" className="boton boton-secundario" onClick={() => setVerTodas((x) => !x)}>
