@@ -10,3 +10,24 @@ npm run build    # genera el resultado en ../front (lo que sirve Caddy)
 - Hay que subir al commit `frontend/` **y** `front/` (la VM no ejecuta el build).
 - Las escrituras desde desarrollo caen en la base de demostración: nombrar los datos "Prueba ...".
 - El odontograma 3D (`src/odontograma/`, ruta `/pacientes/:id/odontograma`) usa Three.js: al traer esta rama, correr `npm install` antes de `npm run dev`.
+
+## Diseño (paso 11)
+
+Los colores, radios, sombras y tiempos de animación están como variables al inicio de `src/styles/global.css`
+(`--bg-surface`, `--text-primary`, `--accent-primary`, `--status-danger`, `--dur-media`, etc.). Para cambiar un color en toda
+la app basta con cambiar su variable. Todos los pares de texto y fondo cumplen contraste WCAG AA, y las animaciones se
+apagan si el sistema tiene activado "reducir movimiento".
+
+### Fotos
+
+Van en `frontend/public/img/` (Vite las copia a `front/img/` al hacer `npm run build`). Mientras un archivo no exista, la app
+muestra en su lugar un marcador con la descripción de la foto que va ahí. Use fotos propias o con licencia de uso libre, y sin
+pacientes reconocibles (o con su consentimiento).
+
+| Archivo | Dónde se ve | Qué foto | Tamaño sugerido |
+|---|---|---|---|
+| `img/consultorio.jpg` | Inicio | Consultorio luminoso: sillón y equipo con luz natural | 1600 × 1200 (4:3) |
+| `img/equipo.jpg` | Personal | El equipo con bata, en tono cercano | 2000 × 400 (5:1) |
+| `img/tratamientos/<nombre>.jpg` | Catálogo | Una por tratamiento, con el nombre en minúsculas, sin tildes y con guiones: `limpieza.jpg`, `ortodoncia.jpg`, `endodoncia.jpg`, `periodoncia.jpg`, `blanqueamiento.jpg`, `implante-dental.jpg`, `control-general.jpg`, `extraccion.jpg` | 1200 × 750 (16:10) |
+
+JPG de menos de 300 KB cada una para que la página cargue rápido.

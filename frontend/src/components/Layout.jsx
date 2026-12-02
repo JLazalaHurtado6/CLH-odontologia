@@ -1,32 +1,66 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useApi } from '../hooks/useApi.js';
+import Icono from './Icono.jsx';
 
-// Cada paso del proyecto agrega aquí su enlace (Pacientes, Controles, Personal...).
+// Cada paso del proyecto agrega aquí su enlace.
 const MENU = [
-  { ruta: '/', texto: 'Inicio' },
-  { ruta: '/pacientes', texto: 'Pacientes' },
-  { ruta: '/reportes', texto: 'Reportes' },
-  { ruta: '/personal', texto: 'Personal' },
-  { ruta: '/catalogo', texto: 'Catálogo' },
+  { ruta: '/', texto: 'Inicio', icono: 'inicio' },
+  { ruta: '/pacientes', texto: 'Pacientes', icono: 'pacientes' },
+  { ruta: '/reportes', texto: 'Reportes', icono: 'reportes' },
+  { ruta: '/personal', texto: 'Personal', icono: 'personal' },
+  { ruta: '/catalogo', texto: 'Catálogo', icono: 'catalogo' },
 ];
 
+// Estado de la conexión con la base (GET /api/salud), visible en todas las pantallas
+function Conexion() {
+  const { datos, error, recargar } = useApi('/salud');
+  if (error) {
+    return (
+      <p className="conexion conexion-error" role="alert">
+        <span className="punto" aria-hidden="true" />
+        <span>Sin conexión con la base. <button type="button" className="enlace-boton" onClick={recargar}>Reintentar</button></span>
+      </p>
+    );
+  }
+  if (!datos) {
+    return <p className="conexion"><span className="punto punto-espera" aria-hidden="true" />Conectando…</p>;
+  }
+  return (
+    <p className="conexion" title={`Base ${datos.base}`}>
+      <span className="punto" aria-hidden="true" />
+      MySQL {datos.version} conectado
+    </p>
+  );
+}
+
 export default function Layout() {
+  const { pathname } = useLocation();
   return (
     <div className="app">
+      <a className="saltar" href="#contenido">Saltar al contenido</a>
       <aside className="lateral">
         <div className="marca">
-          <span className="marca-sigla">CLH</span>
-          <span className="marca-nombre">Odontología</span>
+          <Icono nombre="diente" className="marca-icono" />
+          <span>
+            <span className="marca-sigla">CLH</span>
+            <span className="marca-nombre">Odontología</span>
+          </span>
         </div>
         <nav aria-label="Principal">
           {MENU.map((m) => (
             <NavLink key={m.ruta} to={m.ruta} end={m.ruta === '/'} className="enlace">
-              {m.texto}
+              <Icono nombre={m.icono} />
+              <span>{m.texto}</span>
             </NavLink>
           ))}
         </nav>
+        <Conexion />
       </aside>
-      <main className="contenido">
-        <Outlet />
+      <main className="contenido" id="contenido">
+        {/* La clave hace que cada pantalla entre con una transición corta */}
+        <div className="pagina" key={pathname}>
+          <Outlet />
+        </div>
       </main>
     </div>
   );

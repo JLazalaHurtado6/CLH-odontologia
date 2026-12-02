@@ -4,6 +4,22 @@ import { useApi } from '../hooks/useApi.js';
 import { Cargando, ErrorApi, Vacio } from '../components/Estado.jsx';
 import Campo from '../components/Campo.jsx';
 import { capitalizar } from '../utils/formato.js';
+import { useConfirmacion } from '../components/Confirmacion.jsx';
+import Icono from '../components/Icono.jsx';
+import Imagen from '../components/Imagen.jsx';
+
+// Foto de cada tratamiento: frontend/public/img/tratamientos/<nombre-sin-tildes>.jpg
+const slug = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, '-');
+const FOTOS = {
+  limpieza: 'Higiene dental: cepillo profesional o ultrasonido sobre dientes limpios',
+  ortodoncia: 'Brackets o alineadores transparentes en primer plano',
+  endodoncia: 'Radiografía periapical o instrumental de endodoncia ordenado',
+  periodoncia: 'Encías sanas y sonda periodontal',
+  blanqueamiento: 'Sonrisa luminosa junto a una guía de colores dental',
+  'implante-dental': 'Modelo de implante con su corona',
+  'control-general': 'Revisión con espejo dental en un consultorio luminoso',
+  extraccion: 'Instrumental quirúrgico estéril sobre bandeja',
+};
 
 // Tipo de tratamiento del catálogo (POST y PUT /api/catalogos/tratamientos)
 function FormularioTratamiento({ inicial = {}, etiquetaGuardar, onGuardar, onCancelar }) {
@@ -52,6 +68,7 @@ export default function Catalogo() {
   const [editando, setEditando] = useState(null);   // null | 'nuevo' | tratamiento
   const [aviso, setAviso] = useState(null);
   const [errorAccion, setErrorAccion] = useState(null);
+  const [confirmar, dialogo] = useConfirmacion();
 
   const abrir = (valor) => { setAviso(null); setErrorAccion(null); setEditando(valor); };
 
@@ -65,7 +82,8 @@ export default function Catalogo() {
 
   async function eliminar(t) {
     const nombre = capitalizar(t.tratamiento);
-    if (!window.confirm(`¿Eliminar "${nombre}" del catálogo?`)) return;
+    const si = await confirmar({ titulo: `¿Eliminar "${nombre}" del catálogo?`, mensaje: 'Solo se puede eliminar si ningún paciente lo tiene.', aceptar: 'Eliminar' });
+    if (!si) return;
     setAviso(null);
     setErrorAccion(null);
     try {
@@ -84,10 +102,10 @@ export default function Catalogo() {
     <>
       <div className="cabecera-pagina">
         <h1>Catálogo de tratamientos</h1>
-        {!editando && <button type="button" className="boton" onClick={() => abrir('nuevo')}>Agregar tratamiento</button>}
+        {!editando && <button type="button" className="boton" onClick={() => abrir('nuevo')}><Icono nombre="mas" />Agregar tratamiento</button>}
       </div>
 
-      {aviso && <p className="aviso" role="status">{aviso}</p>}
+      {aviso && <p className="aviso" role="status"><Icono nombre="listo" />{aviso}</p>}
       {errorAccion && <p className="estado estado-error" role="alert">{errorAccion.message}</p>}
 
       {editando && (
@@ -104,30 +122,29 @@ export default function Catalogo() {
       {!error && cargando && !datos && <Cargando />}
       {!error && datos && datos.length === 0 && <Vacio>El catálogo está vacío.</Vacio>}
       {!error && datos && datos.length > 0 && (
-        <div className="tabla-scroll">
-          <table className="tabla">
-            <thead>
-              <tr><th>Tratamiento</th><th>Controles</th><th><span className="solo-lector">Acciones</span></th></tr>
-            </thead>
-            <tbody>
-              {datos.map((t) => (
-                <tr key={t.id_tratamiento}>
-                  <td>{capitalizar(t.tratamiento)}</td>
-                  <td>{t.frecuencia_control_dias
-                    ? `Cada ${t.frecuencia_control_dias} días`
-                    : <span className="secundario">Sin control periódico</span>}</td>
-                  <td>
-                    <div className="acciones-fila">
-                      <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => abrir(t)}>Editar</button>
-                      <button type="button" className="boton boton-peligro boton-pequeno" onClick={() => eliminar(t)}>Eliminar</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="catalogo">
+          {datos.map((t) => {
+            const archivo = slug(t.tratamiento);
+            return (
+              <li key={t.id_tratamiento} className="servicio">
+                <Imagen src={`/img/tratamientos/${archivo}.jpg`}
+                        descripcion={FOTOS[archivo] ?? `Foto representativa de ${t.tratamiento}`} />
+                <div className="servicio-cuerpo">
+                  <h2>{capitalizar(t.tratamiento)}</h2>
+                  <p className="secundario">
+                    {t.frecuencia_control_dias ? `Control cada ${t.frecuencia_control_dias} días` : 'Sin control periódico'}
+                  </p>
+                  <div className="acciones-fila">
+                    <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => abrir(t)}>Editar</button>
+                    <button type="button" className="boton boton-peligro boton-pequeno" onClick={() => eliminar(t)}>Eliminar</button>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
+      {dialogo}
     </>
   );
 }

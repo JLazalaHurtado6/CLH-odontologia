@@ -7,6 +7,8 @@ import Campo from '../components/Campo.jsx';
 import FormularioPaciente from '../components/FormularioPaciente.jsx';
 import Tratamientos from '../components/Tratamientos.jsx';
 import Consultas from '../components/Consultas.jsx';
+import Avatar from '../components/Avatar.jsx';
+import Icono from '../components/Icono.jsx';
 import { fecha } from '../utils/formato.js';
 
 const NoRegistrado = () => <span className="secundario">No registrado</span>;
@@ -145,77 +147,87 @@ export default function PacienteFicha() {
   return (
     <>
       <p className="migas"><Link to="/pacientes">← Pacientes</Link></p>
-      <h1>{p.nombre}</h1>
-      {aviso && <p className="aviso" role="status">{aviso}</p>}
-
-      <Tarjeta titulo="Datos personales" editando={editando === 'datos'}
-               alEditar={() => { setAviso(null); setEditando('datos'); }}>
-        {editando === 'datos' ? (
-          <FormularioPaciente
-            inicial={p}
-            etiquetaGuardar="Guardar datos"
-            onCancelar={() => setEditando(null)}
-            onGuardar={(d) => guardar('', 'PUT', d, 'Datos actualizados.')()}
-          />
-        ) : (
-          <dl className="datos">
-            <Dato etiqueta="Teléfono" valor={p.numero_telefono} />
-            <Dato etiqueta="Correo" valor={p.correo} />
-            <Dato etiqueta="Dirección" valor={p.direccion} />
-          </dl>
-        )}
-      </Tarjeta>
-
-      <Tarjeta titulo="Odontólogo asignado" editando={editando === 'odontologo'}
-               alEditar={() => { setAviso(null); setEditando('odontologo'); }}>
-        {editando === 'odontologo' ? (
-          <FormularioOdontologo
-            actual={p.id_odontologo}
-            odontologos={odontologos}
-            onCancelar={() => setEditando(null)}
-            onGuardar={(idOd) => guardar('/asignacion', 'PUT', { id_odontologo: idOd }, 'Odontólogo asignado.')()}
-            onQuitar={guardar('/asignacion', 'DELETE', undefined, 'Asignación eliminada.')}
-          />
-        ) : (
-          <p className="valor">{p.odontologo || <span className="secundario">Sin asignar</span>}</p>
-        )}
-      </Tarjeta>
-
-      <Tarjeta titulo="Historia clínica" editando={editando === 'historia'}
-               alEditar={() => { setAviso(null); setEditando('historia'); }}>
-        {editando === 'historia' ? (
-          <FormularioHistoria
-            inicial={p}
-            onCancelar={() => setEditando(null)}
-            onGuardar={(d) => guardar('/historia', 'PUT', d, 'Historia clínica actualizada.')()}
-          />
-        ) : (
-          <>
-            {p.fecha_apertura && <p className="secundario">Abierta el {fecha(p.fecha_apertura)}</p>}
-            {p.alergias && (
-              <p className="alerta-clinica"><strong>Alergias:</strong> {p.alergias}</p>
-            )}
-            <dl className="datos">
-              <Dato etiqueta="Antecedentes" valor={p.antecedentes} />
-              {!p.alergias && <Dato etiqueta="Alergias" valor={null} />}
-            </dl>
-          </>
-        )}
-      </Tarjeta>
-
-      <section className="tarjeta">
-        <div className="tarjeta-cabecera">
-          <h2>Odontograma</h2>
-          <Link className="boton" to={`/pacientes/${id}/odontograma`}>Ver odontograma 3D</Link>
+      <header className="ficha-cabecera">
+        <Avatar nombre={p.nombre} grande />
+        <div className="ficha-identidad">
+          <h1>{p.nombre}</h1>
+          <p className="ficha-meta">
+            <span><Icono nombre="telefono" />{p.numero_telefono}</span>
+            <span><Icono nombre="personal" />{p.odontologo ? `Odontólogo: ${p.odontologo}` : 'Sin odontólogo asignado'}</span>
+          </p>
         </div>
-        <p className="secundario">Modelo 3D de la boca con el estado de cada diente y de cada cara.</p>
-      </section>
+        <Link className="boton" to={`/pacientes/${id}/odontograma`}><Icono nombre="diente" />Odontograma 3D</Link>
+      </header>
+      {p.alergias && (
+        <p className="alerta-clinica"><Icono nombre="alerta" /><span><strong>Alergias:</strong> {p.alergias}</span></p>
+      )}
+      {aviso && <p className="aviso" role="status"><Icono nombre="listo" />{aviso}</p>}
 
-      <Tratamientos idPaciente={id} idOdontologo={p.id_odontologo} catalogo={catalogos.datos}
-                    lista={tratamientos} alActualizar={actualizar} />
+      <div className="ficha-columnas">
+        {/* Columna izquierda: datos del paciente */}
+        <div className="ficha-perfil">
+          <Tarjeta titulo="Datos personales" editando={editando === 'datos'}
+                   alEditar={() => { setAviso(null); setEditando('datos'); }}>
+            {editando === 'datos' ? (
+              <FormularioPaciente
+                inicial={p}
+                etiquetaGuardar="Guardar datos"
+                onCancelar={() => setEditando(null)}
+                onGuardar={(d) => guardar('', 'PUT', d, 'Datos actualizados.')()}
+              />
+            ) : (
+              <dl className="datos">
+                <Dato etiqueta="Teléfono" valor={p.numero_telefono} />
+                <Dato etiqueta="Correo" valor={p.correo} />
+                <Dato etiqueta="Dirección" valor={p.direccion} />
+              </dl>
+            )}
+          </Tarjeta>
 
-      <Consultas idPaciente={id} idOdontologo={p.id_odontologo}
-                 lista={consultas} tratamientos={tratamientos.datos} alActualizar={actualizar} />
+          <Tarjeta titulo="Odontólogo asignado" editando={editando === 'odontologo'}
+                   alEditar={() => { setAviso(null); setEditando('odontologo'); }}>
+            {editando === 'odontologo' ? (
+              <FormularioOdontologo
+                actual={p.id_odontologo}
+                odontologos={odontologos}
+                onCancelar={() => setEditando(null)}
+                onGuardar={(idOd) => guardar('/asignacion', 'PUT', { id_odontologo: idOd }, 'Odontólogo asignado.')()}
+                onQuitar={guardar('/asignacion', 'DELETE', undefined, 'Asignación eliminada.')}
+              />
+            ) : (
+              <p className="valor">{p.odontologo || <span className="secundario">Sin asignar</span>}</p>
+            )}
+          </Tarjeta>
+
+          <Tarjeta titulo="Historia clínica" editando={editando === 'historia'}
+                   alEditar={() => { setAviso(null); setEditando('historia'); }}>
+            {editando === 'historia' ? (
+              <FormularioHistoria
+                inicial={p}
+                onCancelar={() => setEditando(null)}
+                onGuardar={(d) => guardar('/historia', 'PUT', d, 'Historia clínica actualizada.')()}
+              />
+            ) : (
+              <>
+                {p.fecha_apertura && <p className="secundario historia-apertura">Abierta el {fecha(p.fecha_apertura)}</p>}
+                <dl className="datos">
+                  <Dato etiqueta="Antecedentes" valor={p.antecedentes} />
+                  <Dato etiqueta="Alergias" valor={p.alergias} />
+                </dl>
+              </>
+            )}
+          </Tarjeta>
+        </div>
+
+        {/* Columna derecha: actividad clínica */}
+        <div className="ficha-actividad">
+          <Tratamientos idPaciente={id} idOdontologo={p.id_odontologo} catalogo={catalogos.datos}
+                        lista={tratamientos} alActualizar={actualizar} />
+
+          <Consultas idPaciente={id} idOdontologo={p.id_odontologo}
+                     lista={consultas} tratamientos={tratamientos.datos} alActualizar={actualizar} />
+        </div>
+      </div>
     </>
   );
 }
