@@ -204,3 +204,12 @@ a.boton { display: inline-block; text-decoration: none; }
 .periodontograma .aviso, .periodontograma .estado-error { margin: 0 0 0.75rem; }
 .perio-ayuda { display: inline; }
 @media (max-width: 520px) { .perio-sextantes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Paso 8: reportes con las vistas de la base */
+.pestanas { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--linea); margin-bottom: 0.75rem; }
+.pestana { font: inherit; font-weight: 600; color: var(--tinta-suave); background: none; border: 0; border-bottom: 3px solid transparent;
+  padding: 0.5rem 0.85rem; margin-bottom: -1px; cursor: pointer; }
+.pestana:hover { color: var(--tinta); }
+.pestana[aria-selected='true'] { color: var(--marca-oscura); border-bottom-color: var(--marca); }
+.reporte-vista { font-size: 0.85rem; }
+.reporte-vista code { background: #e6e9ea; border-radius: 4px; padding: 0.05rem 0.35rem; font-size: 0.8rem; }

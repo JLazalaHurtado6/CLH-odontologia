@@ -7,6 +7,7 @@ import Pacientes from './pages/Pacientes.jsx';
 import PacienteNuevo from './pages/PacienteNuevo.jsx';
 import PacienteFicha from './pages/PacienteFicha.jsx';
 import NoEncontrada from './pages/NoEncontrada.jsx';
+import Reportes from './pages/Reportes.jsx';
 
 // El odontograma usa Three.js (pesado): se descarga solo al abrir esa página.
 const PacienteOdontograma = lazy(() => import('./pages/PacienteOdontograma.jsx'));
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="pacientes/:id/odontograma" element={
           <Suspense fallback={<Cargando texto="Cargando odontograma…" />}><PacienteOdontograma /></Suspense>
         } />
+        <Route path="reportes" element={<Reportes />} />
         <Route path="*" element={<NoEncontrada />} />
       </Route>
     </Routes>
