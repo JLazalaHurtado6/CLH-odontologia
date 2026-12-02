@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { api } from '../api/client.js';
-import { useApi } from '../hooks/useApi.js';
 import { Cargando, ErrorApi, Vacio } from './Estado.jsx';
 import Campo from './Campo.jsx';
 import { capitalizar, diasHasta, fecha, hoyISO, plazo } from '../utils/formato.js';
@@ -155,15 +154,14 @@ function Item({ t, onCambio }) {
   );
 }
 
-export default function Tratamientos({ idPaciente, idOdontologo, catalogo }) {
-  const lista = useApi(`/pacientes/${idPaciente}/tratamientos`);
+export default function Tratamientos({ idPaciente, idOdontologo, catalogo, lista, alActualizar }) {
   const [creando, setCreando] = useState(false);
   const [aviso, setAviso] = useState(null);
 
   const listo = async (mensaje) => {
     setCreando(false);
     setAviso(mensaje);
-    lista.recargar();
+    alActualizar();
   };
 
   return (

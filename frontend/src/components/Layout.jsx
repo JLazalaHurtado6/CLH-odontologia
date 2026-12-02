@@ -4,6 +4,9 @@ import { NavLink, Outlet } from 'react-router-dom';
 const MENU = [
   { ruta: '/', texto: 'Inicio' },
   { ruta: '/pacientes', texto: 'Pacientes' },
+  { ruta: '/reportes', texto: 'Reportes' },
+  { ruta: '/personal', texto: 'Personal' },
+  { ruta: '/catalogo', texto: 'Catálogo' },
 ];
 
 export default function Layout() {
