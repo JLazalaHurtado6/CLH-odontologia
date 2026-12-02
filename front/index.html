@@ -1,29 +1,16 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CLH Odontología</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #f4f7f7; color: #1f2a2e; display: grid; place-items: center; min-height: 100vh; margin: 0; }
-    main { background: #fff; border: 1px solid #dde5e6; border-radius: 12px; padding: 32px; max-width: 520px; }
-    h1 { color: #0f766e; margin-top: 0; }
-    code { background: #e3f3f1; padding: 2px 6px; border-radius: 4px; }
-    a { color: #0f766e; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>CLH Odontología</h1>
-    <p>El front está en construcción. Esta página es temporal: se reemplaza copiando el front en la carpeta <code>front/</code> del proyecto.</p>
-    <p id="estado">Comprobando la conexión con la API…</p>
-    <p><a href="/docs">Documentación de la API</a></p>
-  </main>
-  <script>
-    fetch('/api/salud')
-      .then((r) => r.json())
-      .then((s) => { document.getElementById('estado').textContent = `API conectada · MySQL ${s.version} · base ${s.base}`; })
-      .catch(() => { document.getElementById('estado').textContent = 'La API no responde.'; });
-  </script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CLH Odontología</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="/assets/index-DU8lXdRr.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BkR23SY8.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>
