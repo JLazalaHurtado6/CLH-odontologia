@@ -4,14 +4,16 @@ import { useSesion } from '../hooks/useSesion.jsx';
 import Campo from '../components/Campo.jsx';
 import Icono from '../components/Icono.jsx';
 import Imagen from '../components/Imagen.jsx';
+import { destinoPara } from '../utils/permisos.js';
 
 // Pantalla de inicio de sesión del personal (POST /api/auth/login).
-// Después de entrar, vuelve a la página que el usuario intentaba abrir, o al inicio.
+// Después de entrar, vuelve a la página que el usuario intentaba abrir si su cargo puede verla;
+// si no, va a la primera pantalla de su cargo (utils/permisos.js).
 export default function Login() {
   const { empleado, iniciarSesion } = useSesion();
   const navegar = useNavigate();
   const { state } = useLocation();
-  const destino = state?.desde?.pathname && state.desde.pathname !== '/login' ? state.desde.pathname : '/';
+  const pedida = state?.desde?.pathname;
 
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
@@ -19,15 +21,15 @@ export default function Login() {
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
-  if (empleado) return <Navigate to={destino} replace />;
+  if (empleado) return <Navigate to={destinoPara(empleado.cargo, pedida)} replace />;
 
   async function enviar(e) {
     e.preventDefault();
     setError(null);
     setEnviando(true);
     try {
-      await iniciarSesion(correo.trim().toLowerCase(), contrasena);
-      navegar(destino, { replace: true });
+      const { cargo } = await iniciarSesion(correo.trim().toLowerCase(), contrasena);
+      navegar(destinoPara(cargo, pedida), { replace: true });
     } catch (err) {
       setError(err.message);
       setEnviando(false);

@@ -5,15 +5,7 @@ import { useSesion } from '../hooks/useSesion.jsx';
 import Avatar from './Avatar.jsx';
 import { CARGOS } from './FormularioEmpleado.jsx';
 import Icono from './Icono.jsx';
-
-// Cada paso del proyecto agrega aquí su enlace.
-const MENU = [
-  { ruta: '/', texto: 'Inicio', icono: 'inicio' },
-  { ruta: '/pacientes', texto: 'Pacientes', icono: 'pacientes' },
-  { ruta: '/reportes', texto: 'Reportes', icono: 'reportes' },
-  { ruta: '/personal', texto: 'Personal', icono: 'personal' },
-  { ruta: '/catalogo', texto: 'Catálogo', icono: 'catalogo' },
-];
+import { seccionesDe } from '../utils/permisos.js';
 
 // Estado de la conexión con la base (GET /api/salud), visible en todas las pantallas
 function Conexion() {
@@ -72,6 +64,9 @@ function Usuario() {
 
 export default function Layout() {
   const { pathname } = useLocation();
+  const { empleado } = useSesion();
+  // El menú muestra solo las secciones del cargo del empleado (utils/permisos.js)
+  const menu = seccionesDe(empleado?.cargo);
   return (
     <div className="app">
       <a className="saltar" href="#contenido">Saltar al contenido</a>
@@ -84,7 +79,7 @@ export default function Layout() {
           </span>
         </div>
         <nav aria-label="Principal">
-          {MENU.map((m) => (
+          {menu.map((m) => (
             <NavLink key={m.ruta} to={m.ruta} end={m.ruta === '/'} className="enlace">
               <Icono nombre={m.icono} />
               <span>{m.texto}</span>

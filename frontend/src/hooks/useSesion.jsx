@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, CLAVE_EMPLEADO, CLAVE_TOKEN, EVENTO_SESION_CERRADA } from '../api/client.js';
+import { puedeVer } from '../utils/permisos.js';
 
 // Sesión del empleado que usa la app (POST /api/auth/login, GET /api/auth/yo, POST /api/auth/logout).
 // - empleado: { id_empleado, nombre, cargo, correo } o null si no hay sesión.
 // - verificando: true mientras se comprueba con la API la sesión guardada al recargar la página.
+// - puede(seccion): si el cargo del empleado tiene acceso a esa sección del menú.
 const SesionContexto = createContext(null);
 
 function leerEmpleadoGuardado() {
@@ -60,9 +62,12 @@ export function SesionProvider({ children }) {
     setEmpleado(null);
   }, []);
 
+  // puede('reportes') -> true si el cargo del empleado tiene esa sección (utils/permisos.js)
+  const puede = useCallback((seccion) => puedeVer(empleado?.cargo, seccion), [empleado]);
+
   const valor = useMemo(
-    () => ({ empleado, verificando, iniciarSesion, cerrarSesion }),
-    [empleado, verificando, iniciarSesion, cerrarSesion],
+    () => ({ empleado, verificando, iniciarSesion, cerrarSesion, puede }),
+    [empleado, verificando, iniciarSesion, cerrarSesion, puede],
   );
   return <SesionContexto.Provider value={valor}>{children}</SesionContexto.Provider>;
 }

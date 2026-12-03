@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useApi } from '../hooks/useApi.js';
+import { useSesion } from '../hooks/useSesion.jsx';
 import { Cargando, ErrorApi, Vacio } from '../components/Estado.jsx';
 import Icono from '../components/Icono.jsx';
 import Imagen from '../components/Imagen.jsx';
@@ -12,17 +13,18 @@ function saludo() {
   return 'Buenas noches';
 }
 
-// Qué se puede encontrar en la plataforma (cada tarjeta lleva a su sección)
+// Qué se puede encontrar en la plataforma (cada tarjeta lleva a su sección).
+// Solo se muestran las secciones que el cargo del empleado puede abrir.
 const FUNCIONES = [
-  { ruta: '/pacientes', icono: 'pacientes', titulo: 'Pacientes e historia clínica',
+  { seccion: 'pacientes', ruta: '/pacientes', icono: 'pacientes', titulo: 'Pacientes e historia clínica',
     texto: 'Registro de cada paciente con su historia clínica y el odontólogo que lo atiende.' },
-  { ruta: '/pacientes', icono: 'diente', titulo: 'Odontograma y periodontograma',
+  { seccion: 'pacientes', ruta: '/pacientes', icono: 'diente', titulo: 'Odontograma y periodontograma',
     texto: 'Estado de cada diente y de las encías, que se consulta desde la ficha del paciente.' },
-  { ruta: '/catalogo', icono: 'catalogo', titulo: 'Tratamientos',
+  { seccion: 'catalogo', ruta: '/catalogo', icono: 'catalogo', titulo: 'Tratamientos',
     texto: 'Catálogo de servicios: limpieza, ortodoncia, endodoncia, periodoncia, blanqueamiento, implantes, control general y extracción.' },
-  { ruta: '/reportes', icono: 'reportes', titulo: 'Reportes',
+  { seccion: 'reportes', ruta: '/reportes', icono: 'reportes', titulo: 'Reportes',
     texto: 'Pacientes registrados, con tratamiento en proceso, pendientes o que abandonaron el tratamiento.' },
-  { ruta: '/personal', icono: 'personal', titulo: 'Equipo de la clínica',
+  { seccion: 'personal', ruta: '/personal', icono: 'personal', titulo: 'Equipo de la clínica',
     texto: 'Odontólogos, recepción y administración, con sus datos de contacto.' },
 ];
 
@@ -48,7 +50,8 @@ function Resumen({ controles }) {
   );
 }
 
-// Cada indicador cuenta las filas de una vista de la base y abre su reporte
+// Cada indicador cuenta las filas de una vista de la base. Si el cargo tiene Reportes,
+// el indicador es un enlace a ese reporte; si no, solo muestra el número.
 const INDICADORES = [
   { vista: 'registrados', texto: 'Pacientes registrados' },
   { vista: 'activos', texto: 'Tratamientos en proceso' },
@@ -56,16 +59,19 @@ const INDICADORES = [
   { vista: 'abandonaron', texto: 'Tratamientos abandonados' },
 ];
 
-function Indicador({ vista, texto }) {
+function Indicador({ vista, texto, enlace }) {
   const { datos, error } = useApi(`/vistas/${vista}`);
-  return (
-    <Link className="indicador" to={`/reportes?vista=${vista}`}>
+  const contenido = (
+    <>
       <span className="indicador-valor">
         {error ? '—' : datos ? datos.length : <span className="esqueleto esqueleto-numero" />}
       </span>
       <span className="indicador-texto">{texto}</span>
-    </Link>
+    </>
   );
+  return enlace
+    ? <Link className="indicador" to={`/reportes?vista=${vista}`}>{contenido}</Link>
+    : <div className="indicador">{contenido}</div>;
 }
 
 function Controles({ controles }) {
@@ -106,6 +112,9 @@ function Controles({ controles }) {
 }
 
 export default function Inicio() {
+  const { puede } = useSesion();
+  const verReportes = puede('reportes');
+  const Indicadores = verReportes ? 'nav' : 'section';   // sin enlaces no es navegación
   const controles = useApi('/controles?dias=30');
   const hoy = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -126,9 +135,9 @@ export default function Inicio() {
                   descripcion="Foto del consultorio: sillón y equipo con luz natural, sin pacientes reconocibles" />
         </section>
 
-        <nav className="indicadores" aria-label="Resumen de la clínica">
-          {INDICADORES.map((i) => <Indicador key={i.vista} {...i} />)}
-        </nav>
+        <Indicadores className="indicadores" aria-label="Resumen de la clínica">
+          {INDICADORES.map((i) => <Indicador key={i.vista} {...i} enlace={verReportes} />)}
+        </Indicadores>
 
         <section>
           <h2>Controles de los próximos 30 días</h2>
@@ -145,7 +154,7 @@ export default function Inicio() {
         </p>
         <h3>Qué puede encontrar aquí</h3>
         <ul className="funciones">
-          {FUNCIONES.map((f) => (
+          {FUNCIONES.filter((f) => puede(f.seccion)).map((f) => (
             <li key={f.titulo}>
               <Link className="funcion" to={f.ruta}>
                 <Icono nombre={f.icono} />
