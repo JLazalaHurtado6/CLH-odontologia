@@ -21,6 +21,19 @@ const FOTOS = {
   extraccion: 'Instrumental quirúrgico estéril sobre bandeja',
 };
 
+// Punto de cada foto que debe quedar a la vista al recortarla a 16:10 (object-position).
+// Las fotos verticales se recortan por arriba y abajo, así que se indica dónde está lo importante.
+const ENFOQUE = {
+  limpieza: '50% 60%',
+  ortodoncia: '50% 12%',
+  endodoncia: '50% 58%',
+  periodoncia: '50% 50%',
+  blanqueamiento: '30% 27%',
+  'implante-dental': '50% 50%',
+  'control-general': '50% 40%',
+  extraccion: '60% 75%',
+};
+
 // Tipo de tratamiento del catálogo (POST y PUT /api/catalogos/tratamientos)
 function FormularioTratamiento({ inicial = {}, etiquetaGuardar, onGuardar, onCancelar }) {
   const [tratamiento, setTratamiento] = useState(inicial.tratamiento ?? '');
@@ -127,7 +140,7 @@ export default function Catalogo() {
             const archivo = slug(t.tratamiento);
             return (
               <li key={t.id_tratamiento} className="servicio">
-                <Imagen src={`/img/tratamientos/${archivo}.jpg`}
+                <Imagen src={`/img/tratamientos/${archivo}.jpg`} enfoque={ENFOQUE[archivo]}
                         descripcion={FOTOS[archivo] ?? `Foto representativa de ${t.tratamiento}`} />
                 <div className="servicio-cuerpo">
                   <h2>{capitalizar(t.tratamiento)}</h2>

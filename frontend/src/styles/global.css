@@ -458,11 +458,42 @@ svg { flex: none; }
 .reporte-vista { font-size: 0.85rem; }
 .reporte-vista code { padding: 0.05rem 0.4rem; font-size: 0.8rem; background: var(--bg-sunken); border-radius: 5px; }
 
+/* ---------- Inicio: panel informativo a la derecha ---------- */
+/* La pantalla de inicio usa el espacio libre de la derecha; el resto de pantallas conserva su ancho máximo. */
+.contenido:has(.inicio-layout) { max-width: 1580px; }
+.inicio-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
+.inicio-principal { min-width: 0; }
+.inicio-info { position: sticky; top: 1.5rem; padding: 1.4rem 1.4rem 1.5rem; background: var(--bg-surface);
+  border: 1px solid var(--border); border-radius: var(--radio-panel); box-shadow: var(--sombra-tarjeta); }
+.inicio-info h2 { margin: 0 0 0.6rem; }
+.inicio-info h3 { margin: 1.4rem 0 0.6rem; font-size: 0.95rem; font-weight: 600; }
+.inicio-info > p { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--text-muted); }
+.funciones { list-style: none; display: grid; gap: 0.15rem; margin: 0; padding: 0; }
+.funcion { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.6rem 0.65rem; margin: 0 -0.65rem; color: inherit; text-decoration: none;
+  border-radius: var(--radio-control); transition: background-color var(--dur-rapida) var(--curva-suave); }
+.funcion:hover { color: inherit; background: var(--bg-hover); }
+.funcion:hover strong { color: var(--accent-primary-hover); }
+.funcion > svg { flex: none; width: 1.3rem; height: 1.3rem; margin-top: 0.15rem; color: var(--accent-primary); }
+.funcion-texto { display: grid; gap: 0.1rem; }
+.funcion-texto strong { font-size: 0.9375rem; font-weight: 600; }
+.funcion-texto span { font-size: 0.8125rem; line-height: 1.45; color: var(--text-muted); }
+.pasos { display: grid; gap: 0.85rem; margin: 0; padding: 0; list-style: none; counter-reset: paso; }
+.pasos li { position: relative; padding: 0.1rem 0 0 2.5rem; font-size: 0.875rem; line-height: 1.5; color: var(--text-muted); counter-increment: paso; }
+.pasos li::before { content: counter(paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 1.75rem; height: 1.75rem;
+  font-size: 0.85rem; font-weight: 600; color: var(--accent-primary-hover); background: var(--accent-primary-soft); border-radius: 50%; }
+.pasos strong { display: block; color: var(--text-primary); font-weight: 600; }
+/* Pantallas medianas y pequeñas: el panel pasa debajo del contenido */
+@media (max-width: 1280px) {
+  .inicio-layout { grid-template-columns: minmax(0, 1fr); }
+  .inicio-info { position: static; }
+}
+
 /* ---------- Personal (paso 9) ---------- */
-.banner { --proporcion: 5 / 1; margin-bottom: 1.5rem; }
+/* 21 / 9 (y no 5 / 1) para que no se corten los rostros del equipo; el punto de enfoque se fija en Personal.jsx */
+.banner { --proporcion: 21 / 9; margin-bottom: 1.5rem; }
 .banner .imagen-marcador { flex-direction: row; gap: 0.75rem; }
 .filtro { padding: 0.55rem 0.75rem; }
-@media (max-width: 700px) { .banner { --proporcion: 16 / 9; } .banner .imagen-marcador { flex-direction: column; } }
+@media (max-width: 700px) { .banner { --proporcion: 4 / 3; } .banner .imagen-marcador { flex-direction: column; } }
 
 /* ---------- Catálogo en tarjetas con foto (paso 10) ---------- */
 .catalogo { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; margin: 0; padding: 0; }
