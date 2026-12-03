@@ -20,3 +20,6 @@ frontend/dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Credenciales iniciales del personal (hashes de acceso)
+credenciales_iniciales.sql

@@ -39,6 +39,7 @@ Cuando algo falla, la respuesta trae un código HTTP de error y un JSON con `det
 |---|---|---|
 | 400 | Un **trigger** o procedimiento rechazó la operación | `{"detail": "la fecha de la consulta no puede ser futura", "origen": "trigger"}` |
 | 400 | Se violó una restricción CHECK o una llave foránea | `{"detail": "Un valor no cumple una restricción CHECK de la base de datos.", "origen": "mysql", "mysql": "..."}` |
+| 401 | Falta iniciar sesión, la sesión venció o se cerró | `{"detail": "La sesión no es válida o ya venció. Inicie sesión de nuevo."}` |
 | 404 | El registro no existe | `{"detail": "Paciente no encontrado."}` |
 | 409 | Registro duplicado, o no se puede borrar porque otros dependen de él | `{"detail": "Ya existe un registro con esos datos.", "origen": "mysql"}` |
 | 422 | El JSON no cumple el formato (campo faltante, tipo o valor no permitido) | `{"detail": [{"loc": ["body", "numero_telefono"], "msg": "String should match pattern ..."}]}` |
@@ -54,6 +55,8 @@ const API = '/api';
 
 async function api(ruta, { metodo = 'GET', cuerpo } = {}) {
   const opciones = { method: metodo, headers: {} };
+  const token = sessionStorage.getItem('token');   // lo guarda el inicio de sesión
+  if (token) opciones.headers['Authorization'] = `Bearer ${token}`;
   if (cuerpo !== undefined) {
     opciones.headers['Content-Type'] = 'application/json';
     opciones.body = JSON.stringify(cuerpo);
@@ -65,8 +68,10 @@ async function api(ruta, { metodo = 'GET', cuerpo } = {}) {
     if (Array.isArray(mensaje)) {            // error 422 de validación
       mensaje = mensaje.map((e) => `${e.loc.at(-1)}: ${e.msg}`).join(' · ');
     }
+    if (respuesta.status === 401) sessionStorage.removeItem('token');  // sesión vencida o cerrada
     const error = new Error(mensaje);
     error.origen = datos?.origen;            // 'trigger', 'mysql' o 'conexion'
+    error.status = respuesta.status;
     throw error;
   }
   return datos;
@@ -76,6 +81,59 @@ async function api(ruta, { metodo = 'GET', cuerpo } = {}) {
 const pacientes = await api('/pacientes?buscar=juan');
 const nuevo = await api('/pacientes', { metodo: 'POST', cuerpo: { nombre: 'Ana Ruiz', numero_telefono: '3001234567', id_odontologo: 1 } });
 ```
+
+## Inicio de sesión
+
+Solo el personal inicia sesión: odontólogos y recepción. Cada empleado con acceso tiene una fila en la tabla `credencial`, con su correo de acceso, el hash de su contraseña y su sesión activa. Cada empleado tiene **una sola sesión**: si inicia sesión en otro equipo, la anterior se cierra.
+
+| Método | Ruta | Para qué |
+|---|---|---|
+| POST | `/api/auth/login` | Iniciar sesión. Devuelve el código de sesión y los datos del empleado |
+| GET | `/api/auth/yo` | Datos de la sesión actual (sirve para comprobar si sigue activa) |
+| POST | `/api/auth/logout` | Cerrar la sesión |
+| PUT | `/api/auth/contrasena` | Cambiar la contraseña propia: `{ "contrasena_actual": "...", "contrasena_nueva": "mínimo 8 caracteres" }` |
+
+`POST /api/auth/login`:
+
+```json
+{ "correo": "laura.martinez@clinica.example", "contrasena": "la contraseña" }
+```
+
+Respuesta (200):
+
+```json
+{
+  "token": "Jx8p2...",
+  "tipo": "bearer",
+  "expira": "2026-12-03T08:15:00",
+  "empleado": { "id_empleado": 1, "nombre": "Laura Martínez", "cargo": "odontologo", "correo": "laura.martinez@clinica.example" }
+}
+```
+
+Si el correo no existe o la contraseña no coincide, responde 401 con `"Correo o contraseña incorrectos."`. El mensaje es el mismo en los dos casos a propósito, para no revelar qué correos están registrados.
+
+Formulario de inicio de sesión en el front:
+
+```javascript
+async function iniciarSesion(correo, contrasena) {
+  const datos = await api('/auth/login', { metodo: 'POST', cuerpo: { correo, contrasena } });
+  sessionStorage.setItem('token', datos.token);                       // la función api() lo envía desde ahora
+  sessionStorage.setItem('empleado', JSON.stringify(datos.empleado)); // nombre y cargo para mostrar en pantalla
+  return datos.empleado;
+}
+
+async function cerrarSesion() {
+  await api('/auth/logout', { metodo: 'POST' }).catch(() => {});
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('empleado');
+}
+```
+
+- La sesión dura 8 horas desde que se inicia. Después, o si se cerró, la API responde 401 y hay que volver a iniciar sesión.
+- `sessionStorage` se borra al cerrar la pestaña. Si prefieren que la sesión siga abierta entre pestañas, usen `localStorage`.
+- Mientras `AUTH_OBLIGATORIA=false`, la API no exige sesión en los demás endpoints, así que lo que ya funciona sigue igual. Con `true`, todos los endpoints salvo `/api/salud` y `/api/auth/login` responden 401 sin sesión.
+- En Swagger (`/docs`), el botón **Authorize** permite pegar el código de sesión para probar.
+- En MySQL, `SELECT * FROM sesiones_personal;` muestra quién tiene sesión activa, vencida o ninguna, y `SELECT fn_sesion_valida('<código>');` dice a qué empleado pertenece un código de sesión válido.
 
 ## Valores permitidos
 

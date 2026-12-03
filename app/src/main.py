@@ -14,6 +14,9 @@ La lógica de negocio vive en la base de datos y la API la consume:
                   pacientes_pendientes, pacientes_abandonaron
 - Triggers y CHECK: validan cada operación. Cuando un trigger rechaza algo,
   la API responde 400 con {"detail": <mensaje del trigger>, "origen": "trigger"}.
+
+Inicio de sesión del personal: auth.py (tabla credencial, vista
+sesiones_personal y función fn_sesion_valida).
 """
 import os
 from datetime import date
@@ -21,22 +24,27 @@ from enum import Enum
 from typing import List, Literal, Optional
 
 import pymysql
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from .auth import exigir_sesion
+from .auth import router as router_auth
 from .db import transaccion
 
 app = FastAPI(
     title="API CLH Odontología",
-    version="2.0.0",
+    version="2.1.0",
     description=(
         "API REST del proyecto final de Bases de Datos (Uninorte). Gestiona pacientes, "
         "historias clínicas, tratamientos, consultas, odontograma y periodontograma sobre "
         "MySQL 8.0 en Docker. Las reglas clínicas las aplican los triggers, las restricciones "
-        "CHECK, los procedimientos y las funciones de la base de datos."
+        "CHECK, los procedimientos y las funciones de la base de datos. El personal inicia "
+        "sesión en /api/auth/login y envía el código de sesión con el botón Authorize."
     ),
+    # Con AUTH_OBLIGATORIA=true exige sesión en todos los endpoints (ver auth.py)
+    dependencies=[Depends(exigir_sesion)],
 )
 
 # ---------------------------------------------------------------------
@@ -52,6 +60,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(router_auth)
 
 # Valores permitidos (iguales a las restricciones CHECK de la base)
 Cargo = Literal["odontologo", "recepcion", "administrador"]

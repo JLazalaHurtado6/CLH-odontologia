@@ -42,6 +42,7 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      AUTH_OBLIGATORIA: ${AUTH_OBLIGATORIA:-false} # true = exigir sesión en toda la API
       TZ: America/Bogota
     # Sin puertos publicados: solo se llega a la API a través del contenedor web (HTTPS)
     expose:

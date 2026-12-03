@@ -44,6 +44,7 @@ proyecto/
 │   │   ├── 01_schema.sql     # tablas, CHECK, vistas y triggers
 │   │   ├── 02_functions.sql
 │   │   ├── 03_procedures.sql
+│   │   ├── 04_login.sql      # credencial, vista sesiones_personal y fn_sesion_valida
 │   │   └── 06_seed.sql       # datos de prueba
 │   └── pruebas_funciones_procedimientos.sql
 └── docs/
@@ -58,11 +59,13 @@ proyecto/
 |---|---|---|
 | Función | `fn_odontologo_asignado(id_paciente)` | Devuelve el odontólogo asignado. La usan el procedimiento de tratamientos y la API al registrar consultas |
 | Función | `fn_proximo_control(id_tratamiento_paciente)` | Última consulta (o inicio) + frecuencia de control del tratamiento. Alimenta `/api/controles` |
+| Función | `fn_sesion_valida(token)` | Devuelve el empleado dueño de una sesión activa (8 horas). La API la usa para revisar cada petición |
 | Procedimiento | `sp_registrar_paciente(...)` | Usuario, paciente, historia clínica y asignación en una transacción |
 | Procedimiento | `sp_iniciar_tratamiento(...)` | Tratamiento y, si arranca en proceso, su consulta de apertura, en una transacción |
 | Vistas | `pacientes_registrados`, `pacientes_activos`, `pacientes_pendientes`, `pacientes_abandonaron` | Pacientes según el estado de sus tratamientos (todas combinan varias tablas) |
+| Vista | `sesiones_personal` | Estado de la sesión de cada empleado: activa, vencida o sin sesión |
 | Triggers | 12 (`paciente_ai`, `asignacion_bi/bu`, `tratamiento_bi/bu`, `consulta_bi/bu/bd`, `histograma_bi/bu/bd`, `historia_bi`) | Validaciones clínicas, inmutabilidad de consultas y odontograma, apertura automática de la historia |
-| CHECK | 11 restricciones | Valores permitidos de cargo, estado, superficie, sextante, código y reglas entre columnas |
+| CHECK | 12 restricciones | Valores permitidos de cargo, estado, superficie, sextante, código y reglas entre columnas |
 
 ## Puesta en marcha
 
@@ -110,5 +113,5 @@ docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --rou
 ## Notas
 
 - Todos los datos de prueba son ficticios.
-- La API no tiene autenticación; está pensada para la demostración del curso.
+- El personal (odontólogos y recepción) inicia sesión con correo y contraseña; la sesión se guarda en la tabla `credencial`. Mientras `AUTH_OBLIGATORIA=false`, la API no la exige en los demás endpoints.
 - Equipo: proyecto final de Bases de Datos, Universidad del Norte.
