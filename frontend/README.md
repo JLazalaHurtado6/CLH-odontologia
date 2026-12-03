@@ -11,6 +11,13 @@ npm run build    # genera el resultado en ../front (lo que sirve Caddy)
 - Las escrituras desde desarrollo caen en la base de demostración: nombrar los datos "Prueba ...".
 - El odontograma 3D (`src/odontograma/`, ruta `/pacientes/:id/odontograma`) usa Three.js: al traer esta rama, correr `npm install` antes de `npm run dev`.
 
+## Inicio de sesión
+
+- Todas las pantallas piden sesión: sin ella, la app abre `/login` y, al entrar, vuelve a la página que se había pedido.
+- `src/hooks/useSesion.jsx` guarda la sesión (código y datos del empleado) en `sessionStorage` y la confirma con `GET /api/auth/yo` al recargar.
+- `src/api/client.js` envía el código en cada petición (`Authorization: Bearer ...`). Si la API responde 401 con sesión, la borra y la app vuelve a `/login`.
+- En la barra lateral están el empleado con sesión, el acceso a `/contrasena` (cambiar contraseña) y el botón para cerrar sesión.
+
 ## Diseño (paso 11)
 
 Los colores, radios, sombras y tiempos de animación están como variables al inicio de `src/styles/global.css`
