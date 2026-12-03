@@ -18,6 +18,23 @@ npm run build    # genera el resultado en ../front (lo que sirve Caddy)
 - `src/api/client.js` envía el código en cada petición (`Authorization: Bearer ...`). Si la API responde 401 con sesión, la borra y la app vuelve a `/login`.
 - En la barra lateral están el empleado con sesión, el acceso a `/contrasena` (cambiar contraseña) y el botón para cerrar sesión.
 
+## Permisos por cargo
+
+El cargo del empleado (`empleado.cargo`, que llega en la sesión) decide qué secciones ve. La lista está en `src/utils/permisos.js`:
+
+| Cargo | Secciones |
+|---|---|
+| Administrador | Inicio, Pacientes, Reportes, Personal y Catálogo |
+| Odontólogo | Pacientes y Catálogo (entra directo a Pacientes) |
+| Recepción | Inicio, Pacientes y Catálogo |
+
+- El menú solo muestra las secciones del cargo.
+- Si alguien escribe a mano la dirección de una sección que no tiene (por ejemplo `/personal`), ve la pantalla "no está disponible para su cargo" con un botón a su primera sección.
+- Después del login, la app vuelve a la página pedida solo si el cargo puede verla.
+- En Inicio, los indicadores enlazan a Reportes solo para quien tiene Reportes, y las tarjetas de "Qué puede encontrar aquí" muestran solo las secciones del cargo.
+- `useSesion()` expone `puede('reportes')` para preguntar por una sección desde cualquier componente.
+- Esto solo decide qué muestra el front: la API no revisa el cargo.
+
 ## Diseño (paso 11)
 
 Los colores, radios, sombras y tiempos de animación están como variables al inicio de `src/styles/global.css`
