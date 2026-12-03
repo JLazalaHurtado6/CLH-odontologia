@@ -12,6 +12,20 @@ function saludo() {
   return 'Buenas noches';
 }
 
+// Qué se puede encontrar en la plataforma (cada tarjeta lleva a su sección)
+const FUNCIONES = [
+  { ruta: '/pacientes', icono: 'pacientes', titulo: 'Pacientes e historia clínica',
+    texto: 'Registro de cada paciente con su historia clínica y el odontólogo que lo atiende.' },
+  { ruta: '/pacientes', icono: 'diente', titulo: 'Odontograma y periodontograma',
+    texto: 'Estado de cada diente y de las encías, que se consulta desde la ficha del paciente.' },
+  { ruta: '/catalogo', icono: 'catalogo', titulo: 'Tratamientos',
+    texto: 'Catálogo de servicios: limpieza, ortodoncia, endodoncia, periodoncia, blanqueamiento, implantes, control general y extracción.' },
+  { ruta: '/reportes', icono: 'reportes', titulo: 'Reportes',
+    texto: 'Pacientes registrados, con tratamiento en proceso, pendientes o que abandonaron el tratamiento.' },
+  { ruta: '/personal', icono: 'personal', titulo: 'Equipo de la clínica',
+    texto: 'Odontólogos, recepción y administración, con sus datos de contacto.' },
+];
+
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
 // Resumen del día a partir de los controles (GET /api/controles?dias=30)
@@ -96,29 +110,60 @@ export default function Inicio() {
   const hoy = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
-    <>
-      <section className="inicio-hero">
-        <div className="hero-texto">
-          <p className="hero-fecha"><Icono nombre="calendario" />{capitalizar(hoy)}</p>
-          <h1 className="hero-titulo">{saludo()}</h1>
-          <Resumen controles={controles} />
-          <div className="hero-acciones">
-            <Link to="/pacientes/nuevo" className="boton"><Icono nombre="mas" />Registrar paciente</Link>
-            <Link to="/pacientes" className="boton boton-secundario"><Icono nombre="buscar" />Buscar paciente</Link>
+    <div className="inicio-layout">
+      <div className="inicio-principal">
+        <section className="inicio-hero">
+          <div className="hero-texto">
+            <p className="hero-fecha"><Icono nombre="calendario" />{capitalizar(hoy)}</p>
+            <h1 className="hero-titulo">{saludo()}</h1>
+            <Resumen controles={controles} />
+            <div className="hero-acciones">
+              <Link to="/pacientes/nuevo" className="boton"><Icono nombre="mas" />Registrar paciente</Link>
+              <Link to="/pacientes" className="boton boton-secundario"><Icono nombre="buscar" />Buscar paciente</Link>
+            </div>
           </div>
-        </div>
-        <Imagen className="hero-imagen" src="/img/consultorio.jpg"
-                descripcion="Foto del consultorio: sillón y equipo con luz natural, sin pacientes reconocibles" />
-      </section>
+          <Imagen className="hero-imagen" src="/img/consultorio.jpg"
+                  descripcion="Foto del consultorio: sillón y equipo con luz natural, sin pacientes reconocibles" />
+        </section>
 
-      <nav className="indicadores" aria-label="Resumen de la clínica">
-        {INDICADORES.map((i) => <Indicador key={i.vista} {...i} />)}
-      </nav>
+        <nav className="indicadores" aria-label="Resumen de la clínica">
+          {INDICADORES.map((i) => <Indicador key={i.vista} {...i} />)}
+        </nav>
 
-      <section>
-        <h2>Controles de los próximos 30 días</h2>
-        <Controles controles={controles} />
-      </section>
-    </>
+        <section>
+          <h2>Controles de los próximos 30 días</h2>
+          <Controles controles={controles} />
+        </section>
+      </div>
+
+      <aside className="inicio-info" aria-labelledby="titulo-info">
+        <h2 id="titulo-info">Sobre CLH Odontología</h2>
+        <p>
+          Somos una clínica odontológica que presta servicios de salud oral y acompaña a sus pacientes desde la primera consulta
+          hasta el control final. Cada paciente tiene un odontólogo asignado y una historia clínica que se abre al registrarlo,
+          y sus tratamientos quedan programados con controles periódicos para que ninguno se pierda.
+        </p>
+        <h3>Qué puede encontrar aquí</h3>
+        <ul className="funciones">
+          {FUNCIONES.map((f) => (
+            <li key={f.titulo}>
+              <Link className="funcion" to={f.ruta}>
+                <Icono nombre={f.icono} />
+                <span className="funcion-texto">
+                  <strong>{f.titulo}</strong>
+                  <span>{f.texto}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <h3>Cómo funciona</h3>
+        <ol className="pasos">
+          <li><strong>Se registra al paciente</strong>Se le asigna un odontólogo y se abre su historia clínica.</li>
+          <li><strong>Se inicia el tratamiento</strong>Cada consulta queda registrada, junto con el odontograma o periodontograma.</li>
+          <li><strong>Se hace el seguimiento</strong>La plataforma calcula el próximo control y avisa cuando hay controles vencidos.</li>
+        </ol>
+      </aside>
+    </div>
   );
 }

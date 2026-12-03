@@ -51,7 +51,8 @@ export default function Personal() {
         {!editando && <button type="button" className="boton" onClick={() => abrir('nuevo')}><Icono nombre="mas" />Registrar empleado</button>}
       </div>
 
-      <Imagen className="banner" src="/img/equipo.jpg"
+      <Imagen className="banner" src="/img/equipo.jpg" enfoque="50% 18%"
+              alt="El equipo de odontólogos de CLH Odontología con bata blanca"
               descripcion="Foto del equipo: odontólogos y recepción en el consultorio, con bata y en tono cercano">
         <strong>El equipo de CLH Odontología</strong>
         <span>Odontólogos, recepción y administración</span>
