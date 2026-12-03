@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import { Cargando } from './components/Estado.jsx';
 import Inicio from './pages/Inicio.jsx';
@@ -10,15 +10,29 @@ import NoEncontrada from './pages/NoEncontrada.jsx';
 import Reportes from './pages/Reportes.jsx';
 import Personal from './pages/Personal.jsx';
 import Catalogo from './pages/Catalogo.jsx';
+import Login from './pages/Login.jsx';
+import CambiarContrasena from './pages/CambiarContrasena.jsx';
+import { useSesion } from './hooks/useSesion.jsx';
 
 // El odontograma usa Three.js (pesado): se descarga solo al abrir esa página.
 const PacienteOdontograma = lazy(() => import('./pages/PacienteOdontograma.jsx'));
+
+// Las pantallas de la clínica solo se muestran con sesión iniciada; sin sesión se abre /login
+// y, al entrar, se vuelve a la página que se había pedido.
+function RequiereSesion({ children }) {
+  const { empleado, verificando } = useSesion();
+  const location = useLocation();
+  if (verificando) return <Cargando texto="Comprobando la sesión…" />;
+  if (!empleado) return <Navigate to="/login" replace state={{ desde: location }} />;
+  return children;
+}
 
 // No usar /api, /docs, /redoc ni /openapi.json como rutas: Caddy las envía a la API.
 export default function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
+      <Route path="login" element={<Login />} />
+      <Route element={<RequiereSesion><Layout /></RequiereSesion>}>
         <Route index element={<Inicio />} />
         <Route path="pacientes" element={<Pacientes />} />
         <Route path="pacientes/nuevo" element={<PacienteNuevo />} />
@@ -29,6 +43,7 @@ export default function App() {
         <Route path="reportes" element={<Reportes />} />
         <Route path="personal" element={<Personal />} />
         <Route path="catalogo" element={<Catalogo />} />
+        <Route path="contrasena" element={<CambiarContrasena />} />
         <Route path="*" element={<NoEncontrada />} />
       </Route>
     </Routes>

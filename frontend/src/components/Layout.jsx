@@ -1,5 +1,9 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useApi } from '../hooks/useApi.js';
+import { useSesion } from '../hooks/useSesion.jsx';
+import Avatar from './Avatar.jsx';
+import { CARGOS } from './FormularioEmpleado.jsx';
 import Icono from './Icono.jsx';
 
 // Cada paso del proyecto agrega aquí su enlace.
@@ -33,6 +37,39 @@ function Conexion() {
   );
 }
 
+// Empleado con sesión iniciada, con accesos para cambiar su contraseña y cerrar sesión
+function Usuario() {
+  const { empleado, cerrarSesion } = useSesion();
+  const navegar = useNavigate();
+  const [saliendo, setSaliendo] = useState(false);
+  if (!empleado) return null;
+
+  async function salir() {
+    setSaliendo(true);
+    await cerrarSesion();
+    navegar('/login', { replace: true });
+  }
+
+  return (
+    <div className="usuario">
+      <Avatar nombre={empleado.nombre} />
+      <div className="usuario-datos">
+        <strong title={empleado.correo}>{empleado.nombre}</strong>
+        <span>{CARGOS[empleado.cargo] ?? empleado.cargo}</span>
+      </div>
+      <div className="usuario-acciones">
+        <NavLink to="/contrasena" className="usuario-boton" title="Cambiar contraseña" aria-label="Cambiar contraseña">
+          <Icono nombre="llave" />
+        </NavLink>
+        <button type="button" className="usuario-boton" onClick={salir} disabled={saliendo}
+                title="Cerrar sesión" aria-label="Cerrar sesión">
+          <Icono nombre="salir" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function Layout() {
   const { pathname } = useLocation();
   return (
@@ -55,6 +92,7 @@ export default function Layout() {
           ))}
         </nav>
         <Conexion />
+        <Usuario />
       </aside>
       <main className="contenido" id="contenido">
         {/* La clave hace que cada pantalla entre con una transición corta */}
